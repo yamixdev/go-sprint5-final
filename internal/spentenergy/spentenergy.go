@@ -1,6 +1,7 @@
 package spentenergy
 
 import (
+	"errors"
 	"time"
 )
 
@@ -13,17 +14,61 @@ const (
 )
 
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+	if err := validateParams(steps, weight, height, duration); err != nil {
+		return 0, err
+	}
+
+	speed := MeanSpeed(steps, height, duration)
+	minutes := duration.Minutes()
+
+	calories := weight * speed * minutes / minInH
+
+	return calories * walkingCaloriesCoefficient, nil
 }
 
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+	if err := validateParams(steps, weight, height, duration); err != nil {
+		return 0, err
+	}
+
+	speed := MeanSpeed(steps, height, duration)
+	minutes := duration.Minutes()
+
+	calories := weight * speed * minutes / minInH
+
+	return calories, nil
 }
 
 func MeanSpeed(steps int, height float64, duration time.Duration) float64 {
-	// TODO: реализовать функцию
+	if steps <= 0 || height <= 0 || duration <= 0 {
+		return 0
+	}
+
+	return Distance(steps, height) / duration.Hours()
 }
 
 func Distance(steps int, height float64) float64 {
-	// TODO: реализовать функцию
+	if steps <= 0 || height <= 0 {
+		return 0
+	}
+
+	stepLength := height * stepLengthCoefficient
+	return float64(steps) * stepLength / mInKm
+}
+
+func validateParams(steps int, weight, height float64, duration time.Duration) error {
+	if steps <= 0 {
+		return errors.New("количество шагов должно быть больше 0")
+	}
+	if weight <= 0 {
+		return errors.New("вес должен быть больше 0")
+	}
+	if height <= 0 {
+		return errors.New("рост должен быть больше 0")
+	}
+	if duration <= 0 {
+		return errors.New("продолжительность должна быть больше 0")
+	}
+
+	return nil
 }
